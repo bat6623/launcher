@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>啟動台</title>
+<meta name="theme-color" content="#171816" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="啟動台" />
+<link rel="icon" href="./favicon-64.png" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<style>
+  :root { color-scheme: dark; --bg:#171816; --tile:#20211e; --line:#2e2f2b; --text:#ecebe5; --sub:#a9a8a1; --accent:#f06a0c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    min-height: 100dvh;
+    padding: calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 32px);
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection { background: #ffb56e; color: #171816; }
+  main { max-width: 720px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { font-size: 28px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+  .sub { margin: 6px 0 0; color: var(--sub); font-size: 13px; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 12px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 720px) { .grid { grid-template-columns: repeat(5, 1fr); } }
+  a.app {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    text-decoration: none; color: inherit; padding: 6px 2px; border-radius: 18px; outline: none;
+  }
+  a.app:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+  .ico {
+    width: 68px; height: 68px; border-radius: 18px; background: var(--tile);
+    border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden;
+    transition: transform .16s cubic-bezier(.2,.8,.2,1);
+    box-shadow: 0 6px 16px rgba(0,0,0,.35);
+  }
+  .ico img { width: 100%; height: 100%; object-fit: cover; }
+  .ico.pad img { width: 62%; height: 62%; object-fit: contain; }
+  .ico .letter { font-size: 28px; font-weight: 800; color: var(--accent); }
+  a.app:active .ico { transform: scale(.92); }
+  @media (hover: hover) { a.app:hover .ico { transform: translateY(-2px); } }
+  .name { font-size: 14px; font-weight: 700; text-align: center; line-height: 1.25; }
+  .desc { font-size: 12px; color: var(--sub); text-align: center; margin-top: -4px; }
+  .warn { font-size: 11px; color: #e0a3c8; margin-top: -4px; }
+  footer { margin-top: 40px; color: #77766f; font-size: 12px; line-height: 1.7; }
+  @media (prefers-reduced-motion: reduce) { .ico { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>啟動台</h1>
+    <p class="sub">bat-nas · 記得先打開 Tailscale</p>
+  </header>
+  <ul class="grid" id="apps"></ul>
+  <footer>標「會警告」的是還沒加密的網址，點進去瀏覽器會提醒，按「造訪此網站」即可。</footer>
+</main>
+<script>
+  // ── App 清單：新增一個 App 就在這裡加一行 ─────────────────────────
+  // secure: false 代表網址是 http 或憑證不是正式的，打開會跳警告
+  // 用 Tailscale IP：完整網址的 https 目前整個給 n8n，用名字開 http 會被 Safari 換成 https 跑進 n8n
+  var IP = '100.82.226.95';
+  var HOST = 'bat-nas.tail975866.ts.net';
+  var APPS = [
+    { name: 'My Hero',        desc: '紫微斗數',    url: 'http://'  + IP + '/tinfu/',  icon: 'icons/myhero.png',    secure: false },
+    { name: '紫微神算',       desc: '紫微斗數命盤', url: 'https://bat6623.github.io/Ziwei/', icon: 'icons/ziwei.png', secure: true },
+    { name: 'n8n',            desc: '自動化流程',  url: 'https://' + HOST + '/',      icon: 'icons/n8n.png',       secure: true, pad: true },
+    { name: 'Calibre-Web',    desc: '電子書',      url: 'http://'  + IP + ':8083/?data=root&sort_param=stored', icon: 'icons/calibre.png', secure: false, pad: true },
+    { name: 'Immich',         desc: '相簿',        url: 'http://'  + IP + ':2283/',   icon: 'icons/immich.svg',    secure: false, pad: true },
+    { name: 'Home Assistant', desc: '智慧家庭',    url: 'http://'  + IP + ':8123/',   icon: 'icons/ha.png',        secure: false },
+    { name: 'Portainer',      desc: 'Docker 管理', url: 'https://' + IP + ':9443/',   icon: 'icons/portainer.png', secure: false, pad: true },
+  ];
+  // ────────────────────────────────────────────────────────────────
+
+  var list = document.getElementById('apps');
+  APPS.forEach(function (a) {
+    var li = document.createElement('li');
+    var link = document.createElement('a');
+    link.className = 'app';
+    link.href = a.url;
+    link.setAttribute('aria-label', a.name + '，' + a.desc + (a.secure ? '' : '，打開會跳警告'));
+    var ico = document.createElement('span');
+    ico.className = 'ico' + (a.pad ? ' pad' : '');
+    var img = document.createElement('img');
+    img.src = a.icon; img.alt = ''; img.width = 68; img.height = 68;
+    img.onerror = function () { ico.innerHTML = '<span class="letter">' + a.name.charAt(0) + '</span>'; };
+    ico.appendChild(img);
+    var name = document.createElement('span'); name.className = 'name'; name.textContent = a.name;
+    var desc = document.createElement('span'); desc.className = 'desc'; desc.textContent = a.desc;
+    link.append(ico, name, desc);
+    if (!a.secure) { var w = document.createElement('span'); w.className = 'warn'; w.textContent = '會警告'; link.appendChild(w); }
+    li.appendChild(link);
+    list.appendChild(li);
+  });
+</script>
+</body>
+</html>
