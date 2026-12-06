@@ -63,13 +63,14 @@
 </main>
 <script>
   // ── App 清單：新增一個 App 就在這裡加一行 ─────────────────────────
-  // secure: false 代表網址是 http 或憑證不是正式的，打開會跳警告
+  // icon 留空會顯示名字第一個字；secure: false 代表網址是 http 或憑證不是正式的，打開會跳警告
   // 用 Tailscale IP：完整網址的 https 目前整個給 n8n，用名字開 http 會被 Safari 換成 https 跑進 n8n
   var IP = '100.82.226.95';
   var HOST = 'bat-nas.tail975866.ts.net';
   var APPS = [
     { name: 'My Hero',        desc: '紫微斗數',    url: 'http://'  + IP + '/tinfu/',  icon: 'icons/myhero.png',    secure: false },
     { name: '紫微神算',       desc: '紫微斗數命盤', url: 'https://bat6623.github.io/Ziwei/', icon: 'icons/ziwei.png', secure: true },
+    { name: 'Amiibo',         desc: '傳輸工具',    url: 'https://bat6623.github.io/Amiibo/', icon: '', secure: true },
     { name: 'n8n',            desc: '自動化流程',  url: 'https://' + HOST + '/',      icon: 'icons/n8n.png',       secure: true, pad: true },
     { name: 'Calibre-Web',    desc: '電子書',      url: 'http://'  + IP + ':8083/?data=root&sort_param=stored', icon: 'icons/calibre.png', secure: false, pad: true },
     { name: 'Immich',         desc: '相簿',        url: 'http://'  + IP + ':2283/',   icon: 'icons/immich.svg',    secure: false, pad: true },
@@ -87,10 +88,13 @@
     link.setAttribute('aria-label', a.name + '，' + a.desc + (a.secure ? '' : '，打開會跳警告'));
     var ico = document.createElement('span');
     ico.className = 'ico' + (a.pad ? ' pad' : '');
-    var img = document.createElement('img');
-    img.src = a.icon; img.alt = ''; img.width = 68; img.height = 68;
-    img.onerror = function () { ico.innerHTML = '<span class="letter">' + a.name.charAt(0) + '</span>'; };
-    ico.appendChild(img);
+    var letter = function () { ico.innerHTML = '<span class="letter">' + a.name.charAt(0) + '</span>'; };
+    if (a.icon) {
+      var img = document.createElement('img');
+      img.src = a.icon; img.alt = ''; img.width = 68; img.height = 68;
+      img.onerror = letter;
+      ico.appendChild(img);
+    } else letter();
     var name = document.createElement('span'); name.className = 'name'; name.textContent = a.name;
     var desc = document.createElement('span'); desc.className = 'desc'; desc.textContent = a.desc;
     link.append(ico, name, desc);
