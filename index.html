@@ -4,101 +4,183 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>啟動台</title>
-<meta name="theme-color" content="#171816" />
+<meta name="theme-color" content="#0a0b0d" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="啟動台" />
 <link rel="icon" href="./favicon-64.png" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="manifest" href="./manifest.webmanifest" />
+<link rel="preload" href="./fonts/nst.woff2" as="font" type="font/woff2" crossorigin />
 <style>
-  :root { color-scheme: dark; --bg:#171816; --tile:#20211e; --line:#2e2f2b; --text:#ecebe5; --sub:#a9a8a1; --accent:#f06a0c; }
+  /* 標題字只收頁面用到的字：Noto Serif TC 900（啟動台夜巡指揮）、Cinzel 600（大寫英數） */
+  @font-face { font-family: "Title"; src: url(./fonts/nst.woff2) format("woff2"); font-weight: 900; font-display: swap; }
+  @font-face { font-family: "Plate"; src: url(./fonts/cz.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    color-scheme: dark;
+    --night: #0a0b0d; --steel-1: #1c1f24; --steel-2: #111317; --edge: #2a2e35;
+    --text: #e9e6df; --sub: #8b8f96; --faint: #5d6168;
+    --amber: #e8b04a; --rust: #c07a66;
+  }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  html { background: var(--night); }
   body {
+    margin: 0; color: var(--text); min-height: 100dvh; position: relative; overflow-x: hidden;
     font-family: "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
-    min-height: 100dvh;
-    padding: calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 32px);
+    background:
+      radial-gradient(120% 60% at 50% 0%, #161a20 0%, rgba(10,11,13,0) 70%),
+      linear-gradient(#0d0f12, var(--night) 60%);
     -webkit-tap-highlight-color: transparent;
   }
-  ::selection { background: #ffb56e; color: #171816; }
-  main { max-width: 720px; margin: 0 auto; }
-  header { margin-bottom: 28px; }
-  h1 { font-size: 28px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
-  .sub { margin: 6px 0 0; color: var(--sub); font-size: 13px; }
-  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 12px; }
+  ::selection { background: var(--amber); color: #0a0b0d; }
+
+  /* 夜空：一道探照燈慢慢掃過，加一層細顆粒 */
+  .sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .beam {
+    position: absolute; left: 22%; bottom: -8vh; width: 150vmax; height: 150vmax; margin-left: -75vmax;
+    transform-origin: 50% 100%;
+    background: conic-gradient(from 0deg at 50% 100%,
+      transparent 0deg, rgba(232,176,74,.13) 2.2deg, rgba(232,176,74,.05) 4.5deg, transparent 6deg,
+      transparent 354deg, rgba(232,176,74,.05) 355.5deg, rgba(232,176,74,.13) 357.8deg);
+    filter: blur(3px);
+    animation: sweep 18s cubic-bezier(.45,0,.55,1) infinite alternate;
+  }
+  @keyframes sweep { from { transform: rotate(-28deg); } to { transform: rotate(16deg); } }
+  .grain {
+    position: absolute; inset: -50%; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  main {
+    position: relative; z-index: 1; max-width: 720px; margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 48px) 22px 0;
+  }
+  header { margin-bottom: 40px; }
+  h1 {
+    font-family: "Title", "Noto Serif TC", "Songti TC", serif; font-weight: 900;
+    font-size: 46px; line-height: 1.05; margin: 0; letter-spacing: .04em;
+    color: var(--text); text-shadow: 0 2px 0 #000, 0 12px 28px rgba(0,0,0,.6);
+  }
+  .plate {
+    display: flex; align-items: center; gap: 10px; margin-top: 14px;
+    font-family: "Plate", "Cinzel", serif; font-weight: 600; font-size: 12px; letter-spacing: .24em; color: var(--sub);
+  }
+  .plate::before { content: ""; width: 28px; height: 1px; background: linear-gradient(90deg, var(--amber), transparent); }
+
+  section + section { margin-top: 40px; }
+  .group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid #1c1f24; }
+  h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: .06em; }
+  .group-note { font-size: 12px; color: var(--faint); }
+
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 10px; }
   @media (min-width: 560px) { .grid { grid-template-columns: repeat(4, 1fr); } }
   @media (min-width: 720px) { .grid { grid-template-columns: repeat(5, 1fr); } }
+
   a.app {
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-    text-decoration: none; color: inherit; padding: 6px 2px; border-radius: 18px; outline: none;
+    display: flex; flex-direction: column; align-items: center; gap: 9px;
+    text-decoration: none; color: inherit; padding: 4px 2px; border-radius: 18px; outline: none;
   }
-  a.app:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
   .ico {
-    width: 68px; height: 68px; border-radius: 18px; background: var(--tile);
-    border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden;
-    transition: transform .16s cubic-bezier(.2,.8,.2,1);
-    box-shadow: 0 6px 16px rgba(0,0,0,.35);
+    position: relative; width: 66px; height: 66px; border-radius: 17px; overflow: hidden;
+    display: grid; place-items: center;
+    background: linear-gradient(160deg, var(--steel-1), var(--steel-2));
+    border: 1px solid var(--edge);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 22px -8px rgba(0,0,0,.85);
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), border-color .22s, box-shadow .22s;
+  }
+  .ico::after { /* 金屬上緣的反光 */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0) 42%);
   }
   .ico img { width: 100%; height: 100%; object-fit: cover; }
-  .ico.pad img { width: 62%; height: 62%; object-fit: contain; }
-  .ico .letter { font-size: 28px; font-weight: 800; color: var(--accent); }
-  a.app:active .ico { transform: scale(.92); }
-  @media (hover: hover) { a.app:hover .ico { transform: translateY(-2px); } }
-  .name { font-size: 14px; font-weight: 700; text-align: center; line-height: 1.25; }
-  .desc { font-size: 12px; color: var(--sub); text-align: center; margin-top: -4px; }
-  .warn { font-size: 11px; color: #e0a3c8; margin-top: -4px; }
-  footer { margin-top: 40px; color: #77766f; font-size: 12px; line-height: 1.7; }
-  @media (prefers-reduced-motion: reduce) { .ico { transition: none; } }
+  .ico.pad img { width: 60%; height: 60%; object-fit: contain; }
+  .ico .letter { font-family: "Plate", "Cinzel", serif; font-weight: 600; font-size: 30px; color: var(--amber); }
+  a.app:active .ico { transform: scale(.93); }
+  a.app:focus-visible .ico { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(232,176,74,.5), 0 12px 22px -8px rgba(0,0,0,.85); }
+  @media (hover: hover) {
+    a.app:hover .ico { transform: translateY(-3px); border-color: rgba(232,176,74,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 16px 26px -10px rgba(0,0,0,.9), 0 6px 18px -6px rgba(232,176,74,.25); }
+  }
+  .name { font-size: 14px; font-weight: 600; text-align: center; line-height: 1.25; }
+  .desc { font-size: 12px; color: var(--sub); text-align: center; margin-top: -5px; }
+  .warn { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--rust); margin-top: -5px; }
+  .warn svg { width: 11px; height: 11px; }
+
+  footer { margin-top: 44px; color: var(--faint); font-size: 12px; line-height: 1.7; }
+  footer .warn { margin: 0; vertical-align: -1px; }
+
+  .city { position: relative; z-index: 1; display: block; width: 100%; height: 150px; margin-top: 24px;
+    background: linear-gradient(180deg, rgba(232,176,74,0) 0%, rgba(232,176,74,.06) 55%, rgba(232,176,74,0) 100%); }
+  .city-floor { height: env(safe-area-inset-bottom); background: #050607; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .beam { animation: none; transform: rotate(-8deg); }
+    .ico { transition: none; }
+  }
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true"><div class="beam"></div><div class="grain"></div></div>
 <main>
   <header>
     <h1>啟動台</h1>
-    <p class="sub">bat-nas · 記得先打開 Tailscale</p>
+    <p class="plate">BAT-NAS · NIGHT WATCH</p>
   </header>
-  <ul class="grid" id="apps"></ul>
-  <footer>標「會警告」的是還沒加密的網址，點進去瀏覽器會提醒，按「造訪此網站」即可。</footer>
+  <section aria-labelledby="g-nas">
+    <div class="group-head"><h2 id="g-nas">家中伺服器</h2><span class="group-note">先打開 Tailscale</span></div>
+    <ul class="grid" data-group="nas"></ul>
+  </section>
+  <section aria-labelledby="g-web">
+    <div class="group-head"><h2 id="g-web">網路工具</h2><span class="group-note">隨處可開</span></div>
+    <ul class="grid" data-group="web"></ul>
+  </section>
+  <footer>標 <span class="warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>未加密</span> 的網址點進去瀏覽器會提醒，按「造訪此網站」即可。</footer>
 </main>
+<svg class="city" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <polygon class="b" points="0,260 0,181 10,181 10,163 40,163 40,181 50,181 50,95 84,95 84,189 90,189 90,171 110,171 110,189 116,189 116,189 161,189 161,185 227,185 227,126 240,126 240,108 280,108 280,126 293,126 293,163 301,163 301,145 323,145 323,163 331,163 331,161 397,161 397,188 450,188 450,193 516,193 516,162 529,162 529,150 533,150 542,109 552,150 556,150 556,162 569,162 569,137 632,137 632,104 640,104 640,86 664,86 664,104 672,104 672,99 738,99 738,98 751,98 751,80 792,80 792,98 805,98 805,140 852,140 852,107 885,107 885,141 891,141 891,123 910,123 910,141 916,141 916,193 931,193 931,181 936,181 946,133 957,181 962,181 962,193 977,193 977,150 1032,150 1032,96 1040,96 1040,78 1062,78 1062,96 1070,96 1070,181 1081,181 1081,169 1084,169 1092,130 1100,169 1103,169 1103,181 1114,181 1114,94 1175,94 1175,153 1239,153 1200,260" fill="#1a1e24"/>
+  <polygon points="0,260 0,143 53,143 53,223 63,223 63,205 92,205 92,223 102,223 102,210 115,210 115,198 119,198 128,130 137,198 141,198 141,210 154,210 154,230 184,230 184,152 196,152 196,140 199,140 208,97 216,140 219,140 219,152 231,152 231,168 262,168 262,197 307,197 307,163 314,163 314,145 337,145 337,163 344,163 344,192 401,192 401,164 409,164 409,146 433,146 433,164 441,164 441,162 479,162 479,179 518,179 518,185 573,185 573,170 581,170 581,152 606,152 606,170 614,170 614,184 626,184 626,172 629,172 637,136 645,172 648,172 648,184 660,184 660,204 705,204 705,147 716,147 716,129 748,129 748,147 759,147 759,181 790,181 790,149 800,149 800,131 831,131 831,149 841,149 841,211 866,211 866,152 899,152 899,229 924,229 924,213 981,213 981,227 988,227 988,209 1011,209 1011,227 1018,227 1018,200 1074,200 1074,223 1106,223 1106,146 1159,146 1159,174 1184,174 1184,208 1192,208 1192,196 1195,196 1200,127 1206,196 1209,196 1209,208 1217,208 1200,260" fill="#050607"/>
+  <g fill="#e8b04a" opacity=".55"><rect x="29" y="208" width="3" height="5"/><rect x="29" y="170" width="3" height="5"/><rect x="34" y="238" width="3" height="5"/><rect x="197" y="198" width="3" height="5"/><rect x="210" y="212" width="3" height="5"/><rect x="218" y="181" width="3" height="5"/><rect x="250" y="212" width="3" height="5"/><rect x="244" y="187" width="3" height="5"/><rect x="239" y="188" width="3" height="5"/><rect x="299" y="211" width="3" height="5"/><rect x="416" y="227" width="3" height="5"/><rect x="465" y="204" width="3" height="5"/><rect x="464" y="200" width="3" height="5"/><rect x="489" y="226" width="3" height="5"/><rect x="591" y="235" width="3" height="5"/><rect x="606" y="230" width="3" height="5"/><rect x="648" y="210" width="3" height="5"/><rect x="778" y="206" width="3" height="5"/><rect x="823" y="214" width="3" height="5"/><rect x="799" y="183" width="3" height="5"/><rect x="804" y="179" width="3" height="5"/><rect x="891" y="210" width="3" height="5"/><rect x="874" y="236" width="3" height="5"/><rect x="887" y="182" width="3" height="5"/><rect x="1038" y="231" width="3" height="5"/><rect x="1048" y="240" width="3" height="5"/><rect x="1142" y="176" width="3" height="5"/><rect x="1144" y="179" width="3" height="5"/><rect x="1143" y="225" width="3" height="5"/></g>
+</svg>
+<div class="city-floor"></div>
 <script>
   // ── App 清單：新增一個 App 就在這裡加一行 ─────────────────────────
-  // icon 留空會顯示名字第一個字；secure: false 代表網址是 http 或憑證不是正式的，打開會跳警告
+  // group: nas（家中伺服器，要開 Tailscale）／web（網路上，隨處可開）
+  // icon 留空會顯示名字第一個字；secure: false 代表網址沒加密，打開會跳警告
   // 用 Tailscale IP：完整網址的 https 目前整個給 n8n，用名字開 http 會被 Safari 換成 https 跑進 n8n
   var IP = '100.82.226.95';
   var HOST = 'bat-nas.tail975866.ts.net';
   var APPS = [
-    { name: 'My Hero',        desc: '紫微斗數',    url: 'http://'  + IP + '/tinfu/',  icon: 'icons/myhero.png',    secure: false },
-    { name: '紫微神算',       desc: '紫微斗數命盤', url: 'https://bat6623.github.io/Ziwei/', icon: 'icons/ziwei.png', secure: true },
-    { name: 'Amiibo',         desc: '傳輸工具',    url: 'https://bat6623.github.io/Amiibo/', icon: '', secure: true },
-    { name: 'n8n',            desc: '自動化流程',  url: 'https://' + HOST + '/',      icon: 'icons/n8n.png',       secure: true, pad: true },
-    { name: 'Calibre-Web',    desc: '電子書',      url: 'http://'  + IP + ':8083/?data=root&sort_param=stored', icon: 'icons/calibre.png', secure: false, pad: true },
-    { name: 'Immich',         desc: '相簿',        url: 'http://'  + IP + ':2283/',   icon: 'icons/immich.svg',    secure: false, pad: true },
-    { name: 'Home Assistant', desc: '智慧家庭',    url: 'http://'  + IP + ':8123/',   icon: 'icons/ha.png',        secure: false },
-    { name: 'Portainer',      desc: 'Docker 管理', url: 'https://' + IP + ':9443/',   icon: 'icons/portainer.png', secure: false, pad: true },
+    { group: 'nas', name: 'My Hero',        desc: '紫微斗數',     url: 'http://'  + IP + '/tinfu/', icon: 'icons/myhero.png', secure: false },
+    { group: 'nas', name: 'n8n',            desc: '自動化流程',   url: 'https://' + HOST + '/',     icon: 'icons/n8n.png', secure: true, pad: true },
+    { group: 'nas', name: 'Calibre-Web',    desc: '電子書',       url: 'http://'  + IP + ':8083/?data=root&sort_param=stored', icon: 'icons/calibre.png', secure: false, pad: true },
+    { group: 'nas', name: 'Immich',         desc: '相簿',         url: 'http://'  + IP + ':2283/',  icon: 'icons/immich.svg', secure: false, pad: true },
+    { group: 'nas', name: 'Home Assistant', desc: '智慧家庭',     url: 'http://'  + IP + ':8123/',  icon: 'icons/ha.png', secure: false },
+    { group: 'nas', name: 'Portainer',      desc: 'Docker 管理',  url: 'https://' + IP + ':9443/',  icon: 'icons/portainer.png', secure: false, pad: true },
+    { group: 'web', name: '紫微神算',       desc: '紫微斗數命盤', url: 'https://bat6623.github.io/Ziwei/',  icon: 'icons/ziwei.png', secure: true },
+    { group: 'web', name: 'Amiibo',         desc: '傳輸工具',     url: 'https://bat6623.github.io/Amiibo/', icon: '', secure: true },
   ];
   // ────────────────────────────────────────────────────────────────
 
-  var list = document.getElementById('apps');
+  var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
   APPS.forEach(function (a) {
+    var list = document.querySelector('.grid[data-group="' + a.group + '"]');
     var li = document.createElement('li');
     var link = document.createElement('a');
     link.className = 'app';
     link.href = a.url;
-    link.setAttribute('aria-label', a.name + '，' + a.desc + (a.secure ? '' : '，打開會跳警告'));
+    link.setAttribute('aria-label', a.name + '，' + a.desc + (a.secure ? '' : '，未加密，打開會跳警告'));
     var ico = document.createElement('span');
     ico.className = 'ico' + (a.pad ? ' pad' : '');
     var letter = function () { ico.innerHTML = '<span class="letter">' + a.name.charAt(0) + '</span>'; };
     if (a.icon) {
       var img = document.createElement('img');
-      img.src = a.icon; img.alt = ''; img.width = 68; img.height = 68;
+      img.src = a.icon; img.alt = ''; img.width = 66; img.height = 66;
       img.onerror = letter;
       ico.appendChild(img);
     } else letter();
     var name = document.createElement('span'); name.className = 'name'; name.textContent = a.name;
     var desc = document.createElement('span'); desc.className = 'desc'; desc.textContent = a.desc;
     link.append(ico, name, desc);
-    if (!a.secure) { var w = document.createElement('span'); w.className = 'warn'; w.textContent = '會警告'; link.appendChild(w); }
+    if (!a.secure) { var w = document.createElement('span'); w.className = 'warn'; w.innerHTML = LOCK + '未加密'; link.appendChild(w); }
     li.appendChild(link);
     list.appendChild(li);
   });

@@ -3,8 +3,8 @@
   "short_name": "啟動台",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#171816",
-  "theme_color": "#171816",
+  "background_color": "#0a0b0d",
+  "theme_color": "#0a0b0d",
   "icons": [
     {
       "src": "./icon-192.png",
